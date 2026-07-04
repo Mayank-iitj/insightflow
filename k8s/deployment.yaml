@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insightflow-web
+  labels:
+    app: insightflow
+    tier: frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: insightflow
+  template:
+    metadata:
+      labels:
+        app: insightflow
+    spec:
+      containers:
+      - name: insightflow-web
+        image: us-central1-docker.pkg.dev/PROJECT_ID/insightflow-repo/insightflow-web:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: GROQ_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: insightflow-secrets
+              key: GROQ_API_KEY
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "512Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1Gi"
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 5

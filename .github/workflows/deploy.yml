@@ -1,0 +1,53 @@
+name: Build and Deploy to GKE
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  GKE_CLUSTER: insightflow-cluster
+  GKE_ZONE: us-central1-c
+  IMAGE: insightflow-web
+
+jobs:
+  setup-build-publish-deploy:
+    name: Setup, Build, Publish, and Deploy
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    # Setup gcloud CLI
+    - id: 'auth'
+      uses: 'google-github-actions/auth@v2'
+      with:
+        credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
+
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v2
+
+    - name: Configure Docker to use Google Artifact Registry
+      run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+
+    - name: Build the Docker image
+      run: |
+        docker build -t us-central1-docker.pkg.dev/$PROJECT_ID/insightflow-repo/$IMAGE:${{ github.sha }} .
+
+    - name: Publish the Docker image to Google Artifact Registry
+      run: |
+        docker push us-central1-docker.pkg.dev/$PROJECT_ID/insightflow-repo/$IMAGE:${{ github.sha }}
+
+    - name: Set up GKE credentials
+      uses: google-github-actions/get-gke-credentials@v2
+      with:
+        cluster_name: ${{ env.GKE_CLUSTER }}
+        location: ${{ env.GKE_ZONE }}
+
+    - name: Deploy to GKE
+      run: |
+        kubectl set image deployment/insightflow-web insightflow-web=us-central1-docker.pkg.dev/$PROJECT_ID/insightflow-repo/$IMAGE:${{ github.sha }}
+        kubectl rollout status deployment/insightflow-web
