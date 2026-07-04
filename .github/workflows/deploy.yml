@@ -16,6 +16,7 @@ jobs:
     name: Setup, Build, Publish, and Deploy
     runs-on: ubuntu-latest
     environment: production
+    if: github.repository == 'Mayank-iitj/insightflow' && github.actor != 'dependabot[bot]'
 
     steps:
     - name: Checkout
