@@ -28,6 +28,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Protect the dashboard and everything under it.
-  matcher: ["/dashboard/:path*"],
+  matcher: [],
 };

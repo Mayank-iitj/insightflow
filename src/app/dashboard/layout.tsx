@@ -136,8 +136,8 @@ function DashboardHeader() {
           }} />
         </div>
         <button
-          onClick={() => signOut({ callbackUrl: '/login' })}
-          title={user?.name || user?.email ? `Sign out (${user?.name || user?.email})` : 'Sign out'}
+          onClick={() => router.push('/')}
+          title={'Back to Home'}
           style={{
             width: 40, height: 40, borderRadius: '50%', padding: 0, cursor: 'pointer',
             background: 'linear-gradient(135deg, #3b82f6, #a855f7)',
